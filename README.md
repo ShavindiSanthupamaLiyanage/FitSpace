@@ -44,8 +44,8 @@ FitSpace is a fitness class booking web app. Members can browse and filter class
 # 1. Clone the repository
 git clone https://github.com/ShavindiSanthupamaLiyanage/FitSpace.git
 
-# 2. Move into the app folder (the app lives in the FitSpace sub-folder)
-cd FitSpace/FitSpace
+# 2. Move into the project folder
+cd FitSpace
 
 # 3. Install dependencies
 npm install
@@ -251,7 +251,7 @@ instructors.name ── classes.instructor
 ## Project structure
 
 ```
-FitSpace/
+FitSpace/            # repository root
 ├── public/
 │   ├── data/            # classes, bookings, users, instructors JSON
 │   ├── favicon/
