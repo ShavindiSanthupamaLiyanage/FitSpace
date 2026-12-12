@@ -68,12 +68,14 @@
   padding: 0;
 }
 .footer-link-list li {
-  margin-bottom: 7px;
+  margin-bottom: 2px;
 }
 .footer-link-list li:last-child {
   margin-bottom: 0;
 }
 .footer-link {
+  display: inline-block;
+  padding: 4px 0; /* keeps the tap target at least 24px tall */
   color: #a9bcc6;
   text-decoration: none;
   transition: color 0.2s;

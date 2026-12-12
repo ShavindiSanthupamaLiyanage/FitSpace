@@ -1,6 +1,7 @@
+import { useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Link } from 'react-router-dom';
-import { MdArrowForward } from 'react-icons/md';
+import { MdArrowForward, MdPause, MdPlayArrow } from 'react-icons/md';
 import { CLASS_CATEGORIES } from '../constants/classCategories';
 import ContactSection from '../components/contact/ContactSection';
 import { useScrollToSection } from '../hooks/useScrollToSection';
@@ -59,11 +60,25 @@ const howItWorksSteps: HowItWorksStep[] = [
 
 function HomePage() {
   useScrollToSection();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [videoPlaying, setVideoPlaying] = useState(true);
+
+  const toggleVideo = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      void video.play();
+    } else {
+      video.pause();
+    }
+  };
+
   return (
     <>
       <section className="hero" aria-labelledby="hero-title">
         {/* muted + playsInline are required for autoplay to work in browsers */}
         <video
+          ref={videoRef}
           className="hero-video"
           src={HERO_VIDEO_SOURCE}
           autoPlay
@@ -71,8 +86,17 @@ function HomePage() {
           loop
           playsInline
           aria-hidden="true"
+          onPlay={() => setVideoPlaying(true)}
+          onPause={() => setVideoPlaying(false)}
         />
         <div className="hero-overlay" />
+
+        <button type="button" className="hero-video-toggle" onClick={toggleVideo}>
+          {videoPlaying ? <MdPause aria-hidden="true" /> : <MdPlayArrow aria-hidden="true" />}
+          <span className="visually-hidden">
+            {videoPlaying ? 'Pause background video' : 'Play background video'}
+          </span>
+        </button>
 
         <div className="container hero-inner">
           <span className="hero-badge">
@@ -102,8 +126,8 @@ function HomePage() {
           <dl className="hero-stats">
             {heroStats.map((stat) => (
               <div key={stat.label} className="hero-stat">
-                <dd className="hero-stat-value">{stat.value}</dd>
                 <dt className="hero-stat-label">{stat.label}</dt>
+                <dd className="hero-stat-value">{stat.value}</dd>
               </div>
             ))}
           </dl>
@@ -127,11 +151,11 @@ function HomePage() {
               key={category.name}
               to={`/classes?category=${category.name}`}
               className="category-tile"
-              aria-label={`Browse ${category.name} classes`}
             >
+              {/* The style name and tagline next to the image already name this link */}
               <img
                 src={category.image}
-                alt={category.imageAlt}
+                alt=""
                 className="category-tile-image"
                 loading="lazy"
               />
@@ -160,9 +184,12 @@ function HomePage() {
           <div className="steps-grid">
             {howItWorksSteps.map((step, index) => (
               <article key={step.title} className="step-card">
-                <span className="step-card-number" aria-hidden="true">
-                  0{index + 1}
-                </span>
+                {/* Decorative number is drawn with CSS so it is not read as text or contrast-checked */}
+                <span
+                  className="step-card-number"
+                  data-number={`0${index + 1}`}
+                  aria-hidden="true"
+                />
                 <div className="step-card-icon">{step.icon}</div>
                 <h3>{step.title}</h3>
                 <p>{step.description}</p>

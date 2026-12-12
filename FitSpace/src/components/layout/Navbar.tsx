@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import logo from '../../assets/logo.png';
 import { useAuthStore } from '../../store/authStore.ts';
 import { useToastStore } from '../../store/toastStore';
 import ConfirmDialog from '../common/ConfirmDialog';
 import type { Role } from '../../types';
-import { MdLogout } from 'react-icons/md';
+import { MdClose, MdLogout, MdMenu } from 'react-icons/md';
 
 interface NavItem {
   to: string;
@@ -52,6 +52,19 @@ function Navbar() {
   const links = getNavLinks(user?.role);
   const closeMenu = () => setMenuOpen(false);
 
+  // Escape closes the open mobile menu and returns focus to the toggle button
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        document.querySelector<HTMLButtonElement>('.navbar-toggle')?.focus();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [menuOpen]);
+
   const handleLogout = () => {
     signOut();
     setConfirmOpen(false);
@@ -69,12 +82,13 @@ function Navbar() {
 
         <button
           className="navbar-toggle"
+          type="button"
           aria-label="Toggle navigation menu"
           aria-expanded={menuOpen}
           aria-controls="main-menu"
           onClick={() => setMenuOpen((open) => !open)}
         >
-          {menuOpen ? '✕' : '☰'}
+          {menuOpen ? <MdClose aria-hidden="true" /> : <MdMenu aria-hidden="true" />}
         </button>
 
         <nav aria-label="Main navigation">

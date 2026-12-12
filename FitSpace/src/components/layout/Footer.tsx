@@ -66,7 +66,7 @@ function Footer() {
           </div>
 
           <nav aria-label="Quick links">
-            <h3 className="footer-heading">Quick Links</h3>
+            <h2 className="footer-heading">Quick Links</h2>
             <ul className="footer-link-list">
               {quickLinks.map((link) => (
                 <li key={link.label}>
@@ -83,7 +83,7 @@ function Footer() {
           </nav>
 
           <nav aria-label="Legal">
-            <h3 className="footer-heading">Legal</h3>
+            <h2 className="footer-heading">Legal</h2>
             <ul className="footer-link-list">
               {legalLinks.map((link) => (
                 <li key={link.label}>
@@ -96,7 +96,7 @@ function Footer() {
           </nav>
 
           <div>
-            <h3 className="footer-heading">Get in Touch</h3>
+            <h2 className="footer-heading">Get in Touch</h2>
             <ul className="footer-link-list">
               {footerContactItems.map(({ label, Icon, text, href }) => (
                 <li key={label} className="footer-contact-item">

@@ -14,6 +14,7 @@ import ForgotPasswordPage from './pages/ForgotPasswordPage';
 
 function App() {
   return (
+    // BrowserRouter is missing here because it is already provided in main.tsx. If you add it here, the app will break.
     <Routes>
       <Route element={<Layout />}>
         {/* Public routes */}

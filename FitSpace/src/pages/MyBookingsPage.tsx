@@ -144,7 +144,7 @@ function MyBookingsContent({ userId }: MyBookingsContentProps) {
           <h1 className="my-bookings-title">My Bookings</h1>
           <p className="my-bookings-subtitle">Manage your upcoming and completed fitness classes</p>
         </div>
-        <ChipGroup
+        <ChipGroup<BookingTab>
           variant="segmented"
           label="Show bookings"
           options={TAB_OPTIONS}

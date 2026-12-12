@@ -309,13 +309,17 @@ a {
   padding: 8px;
   cursor: pointer;
   color: var(--color-navy);
-  font-size: 26px;
+  font-size: 28px;
   line-height: 1;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
 }
 
 @media (max-width: 900px) {
   .navbar-toggle {
-    display: block;
+    display: inline-flex;
   }
   .navbar-menu {
     position: absolute;
@@ -363,6 +367,29 @@ a {
   height: 100%;
   object-fit: cover;
   object-position: 70% 0%; /* keep the top of the frame (his head) and the man on the right side */
+}
+.hero-video-toggle {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  background: rgba(14, 42, 59, 0.7);
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.hero-video-toggle:hover {
+  background: rgba(14, 42, 59, 0.95);
+}
+.hero-video-toggle:focus-visible {
+  outline-color: #fff;
 }
 .hero-overlay {
   position: absolute;
@@ -433,7 +460,13 @@ a {
   overflow: hidden;
 }
 .hero-stat {
+  display: flex;
+  flex-direction: column-reverse; /* label comes first in the HTML, value is shown on top */
   padding: 20px 24px;
+}
+.hero-stat-label,
+.hero-stat-value {
+  margin: 0;
 }
 .hero-stat + .hero-stat {
   border-left: 1px solid rgba(255, 255, 255, 0.16);
@@ -458,6 +491,7 @@ a {
 @media (prefers-reduced-motion: reduce) {
   .hero { animation: none; }
   .hero-video { display: none; }
+  .hero-video-toggle { display: none; } /* nothing is moving, so nothing to pause */
   .btn { transition: none; }
 }
 @media (max-width: 600px) {
@@ -618,6 +652,9 @@ a {
   border-radius: var(--radius);
   background: var(--color-bg);
   overflow: hidden;
+}
+.step-card-number::before {
+  content: attr(data-number);
 }
 .step-card-number {
   position: absolute;

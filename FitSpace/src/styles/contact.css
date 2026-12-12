@@ -125,6 +125,7 @@
 }
 .contact-detail-value {
   display: block;
+  padding: 2px 0; /* keeps links at least 24px tall */
   font-size: 14px;
   color: #cfe0e4;
   text-decoration: none;
