@@ -295,8 +295,7 @@ function ClassFormModal({ classToEdit, instructors, onClose, onSaved }: ClassFor
                       label="Class price (Rs.)"
                       type="number"
                       inputMode="decimal"
-                      min={1}
-                      max={500}
+                      min={0.5}
                       step={0.5}
                       placeholder="25.00"
                       error={fieldError('price')}

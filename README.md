@@ -29,6 +29,7 @@ FitSpace is a fitness class booking web app. Members can browse and filter class
 | Icons | react-icons |
 | Styling | Plain CSS files in `src/styles/` |
 | Linting | ESLint 10 with typescript-eslint |
+| Testing | Vitest 5, React Testing Library, jsdom |
 
 ## Setup and installation
 
@@ -59,6 +60,22 @@ npm install
 | `npm run build` | Type-checks (`tsc -b`) and creates a production build in `dist/`. |
 | `npm run preview` | Serves the production build locally so you can check it before deploying. |
 | `npm run lint` | Runs ESLint over the project. |
+| `npm test` | Runs the Vitest test suite in watch mode (re-runs on every save). |
+| `npm run test:run` | Runs every test once and exits (use this for the `npm test` evidence screenshot). |
+| `npm run coverage` | Runs the tests once and prints which lines they executed. |
+
+### Testing
+
+Tests sit next to the code they test (`ClassCard.tsx` -> `ClassCard.test.tsx`) and are written with
+Vitest and React Testing Library. Shared setup is in `src/test/` (DOM matchers, automatic cleanup,
+test data builders and a helper that skips the services' simulated network delay).
+
+| Layer | What is tested | Files |
+| --- | --- | --- |
+| Utilities (unit) | Validators, pricing, formatting, filtering, sorting, paging, booking statistics | `src/utils/*.test.ts` |
+| Services (data/API flows) | `fetch` is mocked; loading, caching, booking rules, cancelling, login, registration, password reset and every error path | `src/services/*.test.ts` |
+| State and hooks | Auth session, toasts, `useAsyncData` (loading, success, error, reload, refresh) | `src/store/`, `src/hooks/` |
+| Components | Elements are found by role or label, as a user would. `LoginForm`, `BookingForm`, `ProtectedRoute`, `ClassesPage` use mocked services to force success and failure cases | `src/components/**`, `src/pages/` |
 
 ### Deploying to GitHub Pages
 
@@ -264,6 +281,7 @@ FitSpace/            # repository root
     ├── services/        # simulated back end (fetch JSON + in-memory state)
     ├── store/           # Zustand stores (auth, toasts)
     ├── styles/          # CSS per feature
+    ├── test/            # test setup, fixtures and helpers (tests live beside the code)
     ├── types/           # shared TypeScript types
     └── utils/           # formatters, validators, pricing and class/booking helpers
 ```

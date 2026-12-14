@@ -91,7 +91,7 @@ export const validateCapacity = (value: string, bookedSpots = 0): string => {
 export const validatePrice = (value: string): string => {
   const price = Number(value);
   if (!value.trim()) return 'Price is required';
-  if (Number.isNaN(price) || price < 1 || price > 500) return 'Enter a price between Rs. 1 and Rs. 10000';
+  if (Number.isNaN(price) || price <= 0) return 'Enter a price greater than 0';
   return '';
 };
 
