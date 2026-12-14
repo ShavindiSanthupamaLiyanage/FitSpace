@@ -2,11 +2,11 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// IMPORTANT: change '/fitspace/' to your GitHub repository name
-// when deploying to GitHub Pages, e.g. '/my-repo-name/'
+// base must match the GitHub repository name exactly (case-sensitive):
+// https://github.com/ShavindiSanthupamaLiyanage/FitSpace -> '/FitSpace/'
 export default defineConfig({
   plugins: [react()],
-  base: '/fitspace/',
+  base: '/FitSpace/',
   test: {
     environment: 'jsdom', // fake browser DOM
     setupFiles: ['./src/test/setup.ts'],
