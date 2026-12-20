@@ -31,19 +31,3 @@ export const areProfileValuesEqual = (first: ProfileFormValues, second: ProfileF
   first.avatarUrl === second.avatarUrl &&
   first.interests.length === second.interests.length &&
   first.interests.every((interest) => second.interests.includes(interest));
-
-// Eight things count: name, email, phone, gender, date of birth, location, interests, photo.
-// A brand-new account has the first two, which is 25%.
-export const calculateProfileCompletion = (values: ProfileFormValues, email: string): number => {
-  const filledChecks = [
-    values.name.trim() !== '',
-    email.trim() !== '',
-    values.phone.trim() !== '',
-    values.gender !== '',
-    values.dateOfBirth !== '',
-    values.location.trim() !== '',
-    values.interests.length > 0,
-    values.avatarUrl !== '',
-  ];
-  return Math.round((filledChecks.filter(Boolean).length / filledChecks.length) * 100);
-};

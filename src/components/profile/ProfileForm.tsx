@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { MdOutlineSave } from 'react-icons/md';
-import ProfileCompletionCard from './ProfileCompletionCard';
 import ProfileHeader from './ProfileHeader';
 import Button from '../common/Button';
 import ChipToggleGroup from '../common/ChipToggleGroup';
@@ -17,7 +16,6 @@ import { readFileAsDataUrl, validateAvatarFile } from '../../utils/files';
 import { getIsoDateFromToday } from '../../utils/formatters';
 import {
   areProfileValuesEqual,
-  calculateProfileCompletion,
   normaliseProfileValues,
   profileToFormValues,
 } from '../../utils/profileHelpers';
@@ -63,7 +61,6 @@ function ProfileForm({ user, profile }: ProfileFormProps) {
   };
   const isValid = Object.values(errors).every((message) => message === '');
   const isDirty = !areProfileValuesEqual(normaliseProfileValues(values), savedValues);
-  const completionPercent = calculateProfileCompletion(savedValues, user.email);
 
   const fieldError = (field: keyof typeof errors): string => (touched[field] ? errors[field] : '');
 
@@ -140,8 +137,6 @@ function ProfileForm({ user, profile }: ProfileFormProps) {
 
   return (
     <>
-      <ProfileCompletionCard percent={completionPercent} />
-
       <section className="profile-card" aria-label="Profile details">
         <ProfileHeader
           name={savedValues.name}

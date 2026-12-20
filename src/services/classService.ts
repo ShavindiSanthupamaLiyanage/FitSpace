@@ -5,7 +5,7 @@ import { getIsoDateFromToday } from '../utils/formatters';
 const CLASSES_URL = `${import.meta.env.BASE_URL}data/classes.json`;
 
 // The JSON file is read once and kept in memory. Changes (like booked spots) live here
-// and are lost on refresh, which is what the "demo data" note on the page explains.
+// and are lost on refresh.
 let classesCache: FitnessClass[] | null = null;
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

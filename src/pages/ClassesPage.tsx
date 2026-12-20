@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { MdInfoOutline, MdSearchOff } from 'react-icons/md';
+import { MdSearchOff } from 'react-icons/md';
 import ClassCard from '../components/classes/ClassCard';
 import ClassSearchBar from '../components/classes/ClassSearchBar';
 import Button from '../components/common/Button';
@@ -116,11 +116,6 @@ function ClassesPage() {
             />
           </div>
         </div>
-
-        <p className="classes-demo-note">
-          <MdInfoOutline aria-hidden="true" />
-          Demo data: bookings and changes reset when you refresh the page.
-        </p>
 
         <section ref={resultsRef} className="classes-results" aria-labelledby="class-results-title">
           <h2 id="class-results-title" className="visually-hidden">

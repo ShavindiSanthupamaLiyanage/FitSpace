@@ -144,17 +144,6 @@
   font-size: 14px;
   font-weight: 600;
 }
-.classes-demo-note {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 12px 0 0;
-  padding: 10px 14px;
-  border-radius: var(--radius-small);
-  background: var(--color-tint);
-  font-size: 13px;
-  color: var(--color-navy);
-}
 
 /* ----- results ----- */
 .classes-results {

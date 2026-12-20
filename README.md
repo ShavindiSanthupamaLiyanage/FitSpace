@@ -125,7 +125,7 @@ You can also register a new member account from the Join FitSpace page.
 ### Member
 
 - **Book a class** with 1 to 3 spots per booking.
-- A **price breakdown** shows the class fee, a 10% service fee and the total.
+- A **price breakdown** shows the class fee and the total.
 - Booking rules:
   - no duplicate confirmed bookings for the same class
   - no booking of a class that has started

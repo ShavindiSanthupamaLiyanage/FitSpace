@@ -22,54 +22,6 @@
   margin-top: 20px;
 }
 
-/* ----- completion card ----- */
-.completion-card {
-  display: grid;
-  grid-template-columns: auto 1fr minmax(160px, 240px);
-  align-items: center;
-  gap: 16px 20px;
-  margin-bottom: 20px;
-  padding: 20px 24px;
-  border: 1px solid var(--color-border);
-  border-radius: 20px;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-soft);
-}
-.completion-card-icon {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  background: #ffe9e1;
-  font-size: 24px;
-  color: var(--color-accent-text);
-}
-.completion-card-done .completion-card-icon {
-  background: var(--color-tint);
-  color: var(--color-primary);
-}
-.completion-card-title {
-  margin: 0 0 2px;
-  font-size: 17px;
-}
-.completion-card-description {
-  margin: 0;
-  font-size: 13px;
-  color: var(--color-muted);
-}
-.completion-card-percent {
-  margin: 0 0 6px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  color: var(--color-accent-text);
-}
-.completion-card-done .completion-card-percent {
-  color: var(--color-primary);
-}
-
 /* ----- main card ----- */
 .profile-card {
   overflow: hidden;
@@ -187,12 +139,6 @@
 }
 
 @media (max-width: 720px) {
-  .completion-card {
-    grid-template-columns: auto 1fr;
-  }
-  .completion-card-progress {
-    grid-column: 1 / -1;
-  }
   .profile-header {
     padding: 22px 20px;
     gap: 18px;

@@ -1,6 +1,6 @@
 import type { Gender, SelectOption } from '../types';
 
-export const GENDERS: Gender[] = ['Female', 'Male', 'Non-binary', 'Prefer not to say'];
+export const GENDERS: Gender[] = ['Male', 'Female'];
 
 export const GENDER_OPTIONS: SelectOption[] = [
   { value: '', label: 'Select gender' },

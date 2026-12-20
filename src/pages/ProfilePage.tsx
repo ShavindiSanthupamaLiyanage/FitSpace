@@ -1,6 +1,5 @@
 import { useCallback } from 'react';
 import ProfileForm from '../components/profile/ProfileForm';
-// import DemoNote from '../components/common/DemoNote';
 import ErrorMessage from '../components/common/ErrorMessage';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import { useAsyncData } from '../hooks/useAsyncData';
@@ -31,12 +30,10 @@ function ProfileContent({ user }: ProfileContentProps) {
     <div className="container profile-page">
       <div className="profile-page-header">
         <h1 className="profile-page-title">My Profile</h1>
-        <p className="profile-page-subtitle">Manage your personal details and preferences</p>
+        <p className="profile-page-subtitle">Adding your details helps us personalise your fitness experience.</p>
       </div>
 
       {renderContent()}
-
-      {/* <DemoNote /> */}
     </div>
   );
 }

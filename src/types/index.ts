@@ -171,7 +171,7 @@ export interface ClassInput {
   description: string;
 }
 
-export type Gender = 'Female' | 'Male' | 'Non-binary' | 'Prefer not to say';
+export type Gender = 'Male' | 'Female';
 
 // What is kept for each member besides the account itself (name and email live in users.json)
 export interface UserProfile {

@@ -8,7 +8,7 @@ interface PriceBreakdownProps {
 }
 
 function PriceBreakdown({ pricePerSpot, spots }: PriceBreakdownProps) {
-  const { classFee, serviceFee, total } = calculateBookingTotals(pricePerSpot, spots);
+  const { classFee, total } = calculateBookingTotals(pricePerSpot, spots);
   const classFeeLabel =
     spots > 1 ? `Class Fee (${spots} × ${formatPrice(pricePerSpot, true)})` : 'Class Fee';
 
@@ -17,10 +17,6 @@ function PriceBreakdown({ pricePerSpot, spots }: PriceBreakdownProps) {
       <div className="price-row">
         <dt>{classFeeLabel}</dt>
         <dd>{formatPrice(classFee, true)}</dd>
-      </div>
-      <div className="price-row">
-        <dt>Service Fee</dt>
-        <dd>{formatPrice(serviceFee, true)}</dd>
       </div>
       <div className="price-row price-row-total">
         <dt>Total</dt>
