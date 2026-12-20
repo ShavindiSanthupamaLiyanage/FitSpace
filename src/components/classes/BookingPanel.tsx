@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import type { IconType } from 'react-icons';
 import {
@@ -10,6 +11,9 @@ import AvailabilityBadge from './AvailabilityBadge';
 import BookingForm from './BookingForm';
 import PriceBreakdown from './PriceBreakdown';
 import ButtonLink from '../common/ButtonLink';
+import LoadingSpinner from '../common/LoadingSpinner';
+import { useAsyncData } from '../../hooks/useAsyncData';
+import { getMyBookingForClass } from '../../services/bookingService';
 import { isSessionValid, useAuthStore } from '../../store/authStore';
 import { countAttendees, isClassUpcoming } from '../../utils/classHelpers';
 import { formatDate, formatTimeRange } from '../../utils/formatters';
@@ -31,6 +35,21 @@ function BookingPanel({ fitnessClass, onBooked }: BookingPanelProps) {
   const user = useAuthStore((state) => state.user);
   const isSignedIn = useAuthStore(isSessionValid);
   const isFull = fitnessClass.spotsLeft <= 0;
+
+  // Has this member already booked the class? Guests have nothing to look up.
+  const userId = user?.id;
+  const classId = fitnessClass.id;
+  const fetchMyBooking = useCallback(
+    () => (userId === undefined ? Promise.resolve(null) : getMyBookingForClass(userId, classId)),
+    [userId, classId],
+  );
+  const { state: bookingState, refresh: refreshMyBooking } = useAsyncData(fetchMyBooking);
+  const existingBooking = bookingState.status === 'success' ? bookingState.data : null;
+
+  const handleBooked = () => {
+    refreshMyBooking();
+    onBooked();
+  };
 
   const summaryRows: SummaryRow[] = [
     { label: 'Date', value: formatDate(fitnessClass.date, 'short'), Icon: MdOutlineCalendarToday },
@@ -60,7 +79,12 @@ function BookingPanel({ fitnessClass, onBooked }: BookingPanelProps) {
         </>
       );
     }
-    if (isFull) {
+    // Signed-in members: wait to learn whether they already hold a booking for this class
+    if (isSignedIn && user && bookingState.status === 'loading') {
+      return <LoadingSpinner label="Checking your booking..." />;
+    }
+    // A full class still lets the member who holds spots in it change their booking
+    if (isFull && !existingBooking) {
       return (
         <>
           <p className="form-alert" role="status">
@@ -94,11 +118,13 @@ function BookingPanel({ fitnessClass, onBooked }: BookingPanelProps) {
 
     return (
       <BookingForm
+        key={existingBooking?.id ?? 'new'}
         fitnessClass={fitnessClass}
         userId={user.id}
         initialName={user.name}
         initialEmail={user.email}
-        onBooked={onBooked}
+        existingBooking={existingBooking}
+        onBooked={handleBooked}
       />
     );
   };

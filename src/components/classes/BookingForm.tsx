@@ -7,12 +7,12 @@ import ConfirmDialog from '../common/ConfirmDialog';
 import FormInput from '../common/FormInput';
 import FormSelect from '../common/FormSelect';
 import { MAX_SPOTS_PER_BOOKING } from '../../constants/bookingSettings';
-import { createBooking } from '../../services/bookingService';
+import { createBooking, updateBookingSpots } from '../../services/bookingService';
 import { useToastStore } from '../../store/toastStore';
 import { calculateBookingTotals } from '../../utils/bookingPricing';
 import { formatDate, formatPrice, formatTimeRange } from '../../utils/formatters';
 import { validateEmail, validateName, validateSpots } from '../../utils/validators';
-import type { FitnessClass, SelectOption } from '../../types';
+import type { Booking, FitnessClass, SelectOption } from '../../types';
 import { MdOutlineCalendarToday } from 'react-icons/md';
 
 interface BookingFormProps {
@@ -20,16 +20,27 @@ interface BookingFormProps {
     fitnessClass: FitnessClass;
     initialName: string;
     initialEmail: string;
+    existingBooking?: Booking | null; // set when the member has already booked this class
     onBooked: () => void; // lets the page refresh the spots left
 }
 
 type FieldName = 'name' | 'email';
 
-function BookingForm({ userId, fitnessClass, initialName, initialEmail, onBooked }: BookingFormProps) {
+function BookingForm({
+    userId,
+    fitnessClass,
+    initialName,
+    initialEmail,
+    existingBooking = null,
+    onBooked,
+}: BookingFormProps) {
     const navigate = useNavigate();
     const showToast = useToastStore((state) => state.showToast);
 
-    const maxSpots = Math.min(MAX_SPOTS_PER_BOOKING, fitnessClass.spotsLeft);
+    // The member's own spots are already taken out of "spots left", so they count as available again
+    const bookedSpots = existingBooking?.spots ?? 0;
+    const isUpdate = existingBooking !== null;
+    const maxSpots = Math.min(MAX_SPOTS_PER_BOOKING, fitnessClass.spotsLeft + bookedSpots);
     const spotOptions: SelectOption[] = Array.from({ length: maxSpots }, (_, index) => ({
         value: String(index + 1),
         label: `${index + 1} ${index === 0 ? 'spot' : 'spots'}`,
@@ -37,7 +48,7 @@ function BookingForm({ userId, fitnessClass, initialName, initialEmail, onBooked
 
     const [values, setValues] = useState({ name: initialName, email: initialEmail });
     const [touched, setTouched] = useState<Record<FieldName, boolean>>({ name: false, email: false });
-    const [spots, setSpots] = useState(1);
+    const [spots, setSpots] = useState(existingBooking?.spots ?? 1);
     const [confirmOpen, setConfirmOpen] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [formError, setFormError] = useState('');
@@ -48,6 +59,8 @@ function BookingForm({ userId, fitnessClass, initialName, initialEmail, onBooked
         spots: validateSpots(spots, maxSpots),
     };
     const isValid = !errors.name && !errors.email && !errors.spots;
+    // An already-booked class has nothing to submit until the member picks a different number of spots
+    const canSubmit = isValid && (!isUpdate || spots !== bookedSpots);
     const totals = calculateBookingTotals(fitnessClass.price, spots);
 
     const handleChange = (field: FieldName, value: string) =>
@@ -59,28 +72,31 @@ function BookingForm({ userId, fitnessClass, initialName, initialEmail, onBooked
     // Step 1: the form is valid, so ask the user to confirm
     const handleSubmit = (event: FormEvent) => {
         event.preventDefault();
-        if (isValid) setConfirmOpen(true);
+        if (canSubmit) setConfirmOpen(true);
     };
 
-    // Step 2: the user confirmed, so create the booking
+    // Step 2: the user confirmed, so create the booking (or change the spots of the existing one)
     const handleConfirm = async () => {
         setConfirmOpen(false);
         setSubmitting(true);
         setFormError('');
 
         try {
-            await createBooking({
-                userId,
-                classId: fitnessClass.id,
-                memberName: values.name.trim(),
-                email: values.email.trim(),
-                spots,
-            });
-            showToast('success', 'Booking confirmed', {
+            if (existingBooking) {
+                await updateBookingSpots(existingBooking.id, userId, spots);
+            } else {
+                await createBooking({
+                    userId,
+                    classId: fitnessClass.id,
+                    memberName: values.name.trim(),
+                    email: values.email.trim(),
+                    spots,
+                });
+            }
+            showToast('success', isUpdate ? 'Booking updated' : 'Booking confirmed', {
                 description: `${fitnessClass.title} · ${formatDate(fitnessClass.date)}`,
                 action: { label: 'View my bookings', onClick: () => navigate('/my-bookings') },
             });
-            setSpots(1);
             onBooked();
         } catch (error) {
             setFormError(error instanceof Error ? error.message : 'Something went wrong');
@@ -139,18 +155,22 @@ function BookingForm({ userId, fitnessClass, initialName, initialEmail, onBooked
                     size="lg"
                     className="btn-block"
                     loading={submitting}
-                    disabled={!isValid}
+                    disabled={!canSubmit}
                 >
-                    Confirm Booking
+                    {isUpdate ? 'Update Booking' : 'Confirm Booking'}
                 </Button>
             </form>
 
             <ConfirmDialog
                 open={confirmOpen}
                 Icon={MdOutlineCalendarToday}
-                title="Confirm your booking"
-                message={`You are about to reserve ${spots} ${spotsWord}. You can manage it later from My Bookings.`}
-                confirmText="Confirm booking"
+                title={isUpdate ? 'Update your booking' : 'Confirm your booking'}
+                message={
+                    isUpdate
+                        ? `You are about to change your booking to ${spots} ${spotsWord}.`
+                        : `You are about to reserve ${spots} ${spotsWord}. You can manage it later from My Bookings.`
+                }
+                confirmText={isUpdate ? 'Update booking' : 'Confirm booking'}
                 cancelText="Go back"
                 onConfirm={handleConfirm}
                 onCancel={() => setConfirmOpen(false)}

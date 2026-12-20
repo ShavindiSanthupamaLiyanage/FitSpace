@@ -151,6 +151,83 @@ describe('createBooking', () => {
   });
 });
 
+describe('getMyBookingForClass', () => {
+  it('finds the active booking of the member for that class', async () => {
+    await setUp(serveData([bookingRecord({ id: 4, userId: 2, classId: 1 })], [classRecord(1, 5)]));
+
+    const booking = await bookingService.getMyBookingForClass(2, 1);
+
+    expect(booking).toMatchObject({ id: 4, classId: 1, spots: 2 });
+  });
+
+  it('returns null for another member, another class or a cancelled booking', async () => {
+    await setUp(
+      serveData(
+        [bookingRecord({ id: 1, userId: 2, classId: 1, status: 'Cancelled' }), bookingRecord({ id: 2, userId: 3, classId: 2 })],
+        [classRecord(1, 5), classRecord(2, 5)],
+      ),
+    );
+
+    expect(await bookingService.getMyBookingForClass(2, 1)).toBeNull();
+    expect(await bookingService.getMyBookingForClass(2, 2)).toBeNull();
+  });
+});
+
+describe('updateBookingSpots', () => {
+  it('takes the extra spots from the class when the booking grows', async () => {
+    await setUp(serveData([bookingRecord({ id: 1, classId: 1, spots: 2 })], [classRecord(1, 5)]));
+
+    const updated = await finishWithFakeTimers(bookingService.updateBookingSpots(1, 2, 3));
+
+    const target = await finishWithFakeTimers(classService.getClassById(1));
+    expect(updated.spots).toBe(3);
+    expect(target?.spotsLeft).toBe(4);
+  });
+
+  it('gives spots back to the class when the booking shrinks', async () => {
+    await setUp(serveData([bookingRecord({ id: 1, classId: 1, spots: 3 })], [classRecord(1, 5)]));
+
+    await finishWithFakeTimers(bookingService.updateBookingSpots(1, 2, 1));
+
+    const target = await finishWithFakeTimers(classService.getClassById(1));
+    expect(target?.spotsLeft).toBe(7);
+  });
+
+  it('rejects the change and keeps the booking when there is not enough room', async () => {
+    await setUp(serveData([bookingRecord({ id: 1, classId: 1, spots: 1 })], [classRecord(1, 1)]));
+
+    await expect(finishWithFakeTimers(bookingService.updateBookingSpots(1, 2, 3))).rejects.toThrow(
+      'Only 1 spot is left in this class.',
+    );
+    const [booking] = await finishWithFakeTimers(bookingService.getMyBookings(2));
+    expect(booking.spots).toBe(1);
+  });
+
+  it('does not allow a member to change someone else\'s booking', async () => {
+    await setUp(serveData([bookingRecord({ id: 1, userId: 3 })], [classRecord(1, 5)]));
+
+    await expect(finishWithFakeTimers(bookingService.updateBookingSpots(1, 2, 1))).rejects.toThrow(
+      'You can only change your own bookings.',
+    );
+  });
+
+  it('refuses to change a cancelled booking', async () => {
+    await setUp(serveData([bookingRecord({ id: 1, status: 'Cancelled' })], [classRecord(1, 5)]));
+
+    await expect(finishWithFakeTimers(bookingService.updateBookingSpots(1, 2, 1))).rejects.toThrow(
+      'This booking has been cancelled.',
+    );
+  });
+
+  it('refuses a spot count outside 1 to 3', async () => {
+    await setUp(serveData([bookingRecord({ id: 1 })], [classRecord(1, 5)]));
+
+    await expect(finishWithFakeTimers(bookingService.updateBookingSpots(1, 2, 4))).rejects.toThrow(
+      'You can book between 1 and 3 spots.',
+    );
+  });
+});
+
 describe('cancelBooking', () => {
   it('marks the booking as cancelled and gives the spots back', async () => {
     await setUp(serveData([bookingRecord({ id: 1, classId: 1, spots: 2 })], [classRecord(1, 5)]));

@@ -1,4 +1,6 @@
 import type { Booking, BookingRecord, BookingRequest, BookingWithClass } from '../types';
+import { MAX_SPOTS_PER_BOOKING } from '../constants/bookingSettings';
+import { isClassUpcoming } from '../utils/classHelpers';
 import { getClassesByIds, releaseSpots, reserveSpots } from './classService';
 
 const BOOKINGS_URL = `${import.meta.env.BASE_URL}data/bookings.json`;
@@ -45,6 +47,16 @@ export const getMyBookings = async (userId: number): Promise<BookingWithClass[]>
   });
 };
 
+// READ: the member's active (not cancelled) booking for one class, or null when there is none
+export const getMyBookingForClass = async (userId: number, classId: number): Promise<Booking | null> => {
+  const bookings = await loadBookings();
+  const match = bookings.find(
+    (booking) =>
+      booking.userId === userId && booking.classId === classId && booking.status === 'Confirmed',
+  );
+  return match ? { ...match } : null;
+};
+
 // CREATE
 export const createBooking = async (request: BookingRequest): Promise<Booking> => {
   await delay(700);
@@ -75,6 +87,46 @@ export const createBooking = async (request: BookingRequest): Promise<Booking> =
   };
   bookings.push(booking);
   return booking;
+};
+
+// UPDATE: change how many spots an existing booking holds. Only the difference is taken from
+// (or given back to) the class.
+export const updateBookingSpots = async (
+  bookingId: number,
+  userId: number,
+  spots: number,
+): Promise<Booking> => {
+  await delay(600);
+  const bookings = await loadBookings();
+  const booking = bookings.find((candidate) => candidate.id === bookingId);
+
+  if (!booking) {
+    throw new Error('We could not find this booking.');
+  }
+  if (booking.userId !== userId) {
+    throw new Error('You can only change your own bookings.');
+  }
+  if (booking.status === 'Cancelled') {
+    throw new Error('This booking has been cancelled.');
+  }
+  if (!Number.isInteger(spots) || spots < 1 || spots > MAX_SPOTS_PER_BOOKING) {
+    throw new Error(`You can book between 1 and ${MAX_SPOTS_PER_BOOKING} spots.`);
+  }
+
+  const [fitnessClass] = await getClassesByIds([booking.classId]);
+  if (!fitnessClass || !isClassUpcoming(fitnessClass)) {
+    throw new Error('This class has already taken place.');
+  }
+
+  const difference = spots - booking.spots;
+  if (difference > 0) {
+    await reserveSpots(booking.classId, difference); // throws if there is not enough room
+  } else if (difference < 0) {
+    await releaseSpots(booking.classId, -difference);
+  }
+
+  booking.spots = spots;
+  return { ...booking };
 };
 
 // DELETE (a cancelled booking is kept in the history with the status "Cancelled")
