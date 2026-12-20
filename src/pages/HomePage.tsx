@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { Link } from 'react-router-dom';
 import { MdArrowForward, MdPause, MdPlayArrow } from 'react-icons/md';
@@ -9,7 +9,7 @@ import { useScrollToSection } from '../hooks/useScrollToSection';
 const HERO_VIDEO_SOURCE = `${import.meta.env.BASE_URL}videos/hero.mp4`;
 
 interface HeroStat {
-  value: string;
+  value: number;
   label: string;
 }
 
@@ -20,10 +20,37 @@ interface HowItWorksStep {
 }
 
 const heroStats: HeroStat[] = [
-  { value: String(CLASS_CATEGORIES.length), label: 'Class styles' },
-  { value: '3', label: 'Levels' },
-  { value: '7', label: 'Days a week' },
+  { value: CLASS_CATEGORIES.length, label: 'Class styles' },
+  { value: 3, label: 'Levels' },
+  { value: 7, label: 'Days a week' },
 ];
+
+const COUNT_DURATION_MS = 1500;
+
+// Counts from 0 up to `end` once, on mount
+function CountUp({ end }: { end: number }) {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setCount(end);
+      return;
+    }
+
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const progress = Math.min((now - start) / COUNT_DURATION_MS, 1);
+      const eased = 1 - (1 - progress) ** 3; // ease-out: fast at first, slows at the end
+      setCount(Math.round(end * eased));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [end]);
+
+  return <>{count}</>;
+}
 
 const howItWorksSteps: HowItWorksStep[] = [
   {
@@ -99,11 +126,6 @@ function HomePage() {
         </button>
 
         <div className="container hero-inner">
-          <span className="hero-badge">
-            <span className="hero-badge-dot" aria-hidden="true" />
-            Classes for every level
-          </span>
-
           <h1 id="hero-title" className="hero-title">
             Find your class.{' '}
             <span className="hero-title-accent">Book your fitness.</span>
@@ -127,7 +149,9 @@ function HomePage() {
             {heroStats.map((stat) => (
               <div key={stat.label} className="hero-stat">
                 <dt className="hero-stat-label">{stat.label}</dt>
-                <dd className="hero-stat-value">{stat.value}</dd>
+                <dd className="hero-stat-value">
+                  <CountUp end={stat.value} />
+                </dd>
               </div>
             ))}
           </dl>

@@ -7,7 +7,7 @@ const classRecord = (id: number, spotsLeft: number): ClassRecord => ({
   title: `Class ${id}`,
   category: 'Yoga',
   level: 'Beginner',
-  instructor: 'Sarah Jenkins',
+  instructor: 'Sanduni Jayawardena',
   instructorYears: 8,
   dayOffset: 3,
   startTime: '08:00',

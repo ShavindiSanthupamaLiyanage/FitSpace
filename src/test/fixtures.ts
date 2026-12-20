@@ -6,7 +6,7 @@ export const makeClass = (overrides: Partial<FitnessClass> = {}): FitnessClass =
   title: 'Vinyasa Flow Yoga',
   category: 'Yoga',
   level: 'Intermediate',
-  instructor: 'Sarah Jenkins',
+  instructor: 'Sanduni Jayawardena',
   instructorYears: 8,
   date: '2026-06-20',
   startTime: '08:00',

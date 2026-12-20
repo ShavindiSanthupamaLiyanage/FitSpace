@@ -178,7 +178,7 @@ An array of class records.
   "title": "Vinyasa Flow Yoga",
   "category": "Yoga",
   "level": "Intermediate",
-  "instructor": "Sarah Jenkins",
+  "instructor": "Sanduni Jayawardena",
   "instructorYears": 8,
   "dayOffset": 1,
   "startTime": "08:00",
@@ -252,7 +252,7 @@ Past classes stay in the file, with `dayOffset` from -47 up to 14, so older book
 ### `instructors.json` (12 records)
 
 ```json
-{ "id": 1, "name": "Sarah Jenkins", "years": 8, "specialty": "Yoga" }
+{ "id": 1, "name": "Sanduni Jayawardena", "years": 8, "specialty": "Yoga" }
 ```
 
 It feeds the instructor dropdown in the admin class form. The years of experience are copied into the class record.

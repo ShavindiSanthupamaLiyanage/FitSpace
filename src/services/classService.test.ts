@@ -7,7 +7,7 @@ const record = (overrides: Partial<ClassRecord>): ClassRecord => ({
   title: 'Vinyasa Flow Yoga',
   category: 'Yoga',
   level: 'Beginner',
-  instructor: 'Sarah Jenkins',
+  instructor: 'Sanduni Jayawardena',
   instructorYears: 8,
   dayOffset: 1,
   startTime: '08:00',
